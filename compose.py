@@ -31,16 +31,28 @@ def font(path, size):
 
 
 def wrap(draw, text, fnt, max_w):
-    """Greedy word wrap returning a list of lines that fit max_w."""
+    """Greedy word wrap returning a list of lines that fit max_w.
+
+    A word longer than the column is split across lines instead of
+    overflowing it.
+    """
     lines, cur = [], ""
     for word in text.split():
         trial = f"{cur} {word}".strip()
         if draw.textlength(trial, font=fnt) <= max_w:
             cur = trial
-        else:
-            if cur:
-                lines.append(cur)
-            cur = word
+            continue
+        if cur:
+            lines.append(cur)
+            cur = ""
+        while draw.textlength(word, font=fnt) > max_w:
+            n = 1
+            while (n < len(word)
+                   and draw.textlength(word[: n + 1], font=fnt) <= max_w):
+                n += 1
+            lines.append(word[:n])
+            word = word[n:]
+        cur = word
     if cur:
         lines.append(cur)
     return lines
